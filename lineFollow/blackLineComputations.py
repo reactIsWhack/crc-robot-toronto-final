@@ -9,13 +9,17 @@ import cv2
 from utilities.mathUtilities import calcAngleWithHorizontal, calcEuclidianDistance
 from utilities.cameraUtilities import getCamDimensions
 
+frameWidth, frameHeight = getCamDimensions()
+frameCenter = (frameWidth//2, frameHeight//2)
 intervalThreshold = 50
 pointRadius = 12
-avgPixelColor = (0, 0, 255)
-oldPosColor = (255,0,0)
-frameWidth, frameHeight = getCamDimensions()
 
-def getLineCenter(blackPixelCoords):
+avgPixelColor = (0, 0, 255) # red
+oldPosColor = (255,0,0) # blue
+centerColor = (0, 255, 0) # green
+destinationPtColor = (255, 179, 222) # light pink
+
+def getLineCenter(blackPixelCoords, frame):
     xSum = 0
     ySum = 0
 
@@ -24,8 +28,9 @@ def getLineCenter(blackPixelCoords):
         ySum += blackPixelCoord[0]
 
     # handle no black pixels before running this function
-    xCenter = xSum / len(blackPixelCoords)
-    yCenter = ySum / len(blackPixelCoords)
+    xCenter = xSum // len(blackPixelCoords)
+    yCenter = ySum // len(blackPixelCoords)
+    cv2.circle(frame, (xCenter, yCenter), pointRadius, centerColor, -1)
     return (xCenter, yCenter)
 
 def findAvgPixelsRows(row, blackLineMask):
@@ -108,7 +113,7 @@ def findOldPos(avgPixels, prevOldPos):
 
     return oldPos
 
-def findDestination(lineCenter, candidates, oldPosAngle):
+def findDestination(lineCenter, candidates, oldPosAngle, frame):
 
     # candidates is a list of (x, y) coordinates
     destinationPt = (-1, -1)
@@ -116,12 +121,14 @@ def findDestination(lineCenter, candidates, oldPosAngle):
     closestDist = 2e9
     
     for candidate in candidates:
-        angle = calcAngleWithHorizontal(lineCenter, candidate)
+        angle = calcAngleWithHorizontal(frameCenter, candidate)
         currDist = abs(oldPosAngle - angle) 
 
         if currDist < closestDist:
             destinationPt = candidate
             destinationAngle = angle
             closestDist = currDist
-    
+
+    if destinationPt != (-1, -1):
+        cv2.circle(frame, destinationPt, pointRadius, destinationPtColor, -1)
     return destinationPt, destinationAngle
