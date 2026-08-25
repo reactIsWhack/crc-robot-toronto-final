@@ -1,12 +1,8 @@
-from motors.newMotors import moveRobotFwd, moveRobotBwd, stopRobot, moveRobotLeft, moveRobotRight
+from motors.newMotors import moveRobotFwd, moveRobotBwd, stopRobot, turnLeft, turnRight
 from evacZone.clawFunctions import openClaw, closeClaw, liftClaw, lowerClaw
 import keyboard
 from gpiozero import OutputDevice
 from time import sleep
-
-stby_pin = 23
-stby = OutputDevice(stby_pin)
-stby.on()
 
 base_speed = 50
 
@@ -25,9 +21,9 @@ try:
         if s_pressed:
             moveRobotBwd(base_speed)
         if a_pressed:
-            moveRobotLeft(base_speed)
+            turnLeft(base_speed)
         if d_pressed:
-            moveRobotRight(base_speed)
+            turnRight(base_speed)
             
         r_pressed = keyboard.is_pressed('r')
         t_pressed = keyboard.is_pressed('t')

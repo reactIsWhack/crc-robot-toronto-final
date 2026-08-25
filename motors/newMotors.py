@@ -3,6 +3,11 @@ from gpiozero.pins.lgpio import LGPIOFactory
 
 Device.pin_factory = LGPIOFactory()
 
+# turn stby on
+stby_pin = 23
+stby = OutputDevice(stby_pin)
+stby.on()
+
 # left a corresponds to front left
 left_a1_pin = 6
 left_a2_pin = 13
@@ -56,7 +61,7 @@ def moveFR(speed, direction):
     
 
 def moveRobotFwd(speed):
-    print("MOVING FWD #2222222222222222")
+    print(speed)
     moveFL(speed, "fwd")
     moveFR(speed, "fwd")
 
@@ -64,13 +69,13 @@ def moveRobotBwd(speed):
     moveFL(speed, "bwd")
     moveFR(speed, "bwd")
 
-def moveRobotRight(speed):
-    moveFL(speed-15,"fwd")
-    moveFR(speed+5,"bwd")
+def turnRight(speed):
+    moveFL(speed,"fwd")
+    moveFR(speed,"bwd")
 
-def moveRobotLeft(speed):
-    moveFL(speed+5,"bwd")
-    moveFR(speed-15,"fwd")
+def turnLeft(speed):
+    moveFL(speed,"bwd")
+    moveFR(speed,"fwd")
 
 def stopRobot():
     moveFL(0,"stop")

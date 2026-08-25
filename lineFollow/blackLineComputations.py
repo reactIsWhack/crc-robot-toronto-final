@@ -8,11 +8,11 @@ import numpy as np
 import cv2
 from utilities.mathUtilities import calcAngleWithHorizontal, calcEuclidianDistance
 from utilities.cameraUtilities import getCamDimensions
+from config import pointRadius
 
 frameWidth, frameHeight = getCamDimensions()
 frameCenter = (frameWidth//2, frameHeight//2)
 intervalThreshold = 50
-pointRadius = 12
 
 avgPixelColor = (0, 0, 255) # red
 oldPosColor = (255,0,0) # blue
@@ -86,17 +86,18 @@ def getAvgPixelsAndOldPos(blackLineMask, originalFrame, prevOldPos):
     leftAvgPixels = findAvgPixelsCols(0, blackLineMask)
     rightAvgPixels = findAvgPixelsCols(frameWidth-1, blackLineMask)
 
+    # avgPixels is an array of dictionaries, where each dictionary has the length and midpoint (average pixel) of a black interval
     avgPixels = np.array(topAvgPixels + bottomAvgPixels + leftAvgPixels + rightAvgPixels)
     # only keep the average pixels that lie on intervals with length >= threshold
-    avgPixels = [avgPixel['midpoint'] for avgPixel in avgPixels if avgPixel['intervalLength'] >= intervalThreshold]
+    avgPixels = [avgPixel for avgPixel in avgPixels if avgPixel['intervalLength'] >= intervalThreshold]
 
     # find the old pos and remove it from average pixels
     oldPos = findOldPos(avgPixels, prevOldPos)
-    avgPixels = [avgPixel for avgPixel in avgPixels if avgPixel != oldPos]
+    # avgPixels = [avgPixel for avgPixel in avgPixels if avgPixel['midpoint'] != oldPos]
 
     # display avg pixels and old pos
     for avgPixel in avgPixels:
-        cv2.circle(originalFrame, avgPixel, pointRadius, avgPixelColor, -1)
+        cv2.circle(originalFrame, avgPixel['midpoint'], pointRadius, avgPixelColor, -1)
     cv2.circle(originalFrame, oldPos, pointRadius, oldPosColor, -1)
 
     return avgPixels, oldPos 
@@ -105,7 +106,8 @@ def findOldPos(avgPixels, prevOldPos):
     closestDist = 2e9
     oldPos = (0, 0)
     
-    for avgPixel in avgPixels:
+    for avgPixelData in avgPixels:
+        avgPixel = avgPixelData['midpoint']
         distPrevOldPos = calcEuclidianDistance(avgPixel, prevOldPos) 
         if distPrevOldPos < closestDist:
             oldPos = avgPixel
@@ -113,22 +115,35 @@ def findOldPos(avgPixels, prevOldPos):
 
     return oldPos
 
-def findDestination(lineCenter, candidates, oldPosAngle, frame):
+def calcTopOfInterval(avgPixel):
+    return avgPixel['midpoint'][1] - (avgPixel['intervalLength']//2)
 
-    # candidates is a list of (x, y) coordinates
+def findDestination(avgPixels, lineAngle, lineCenter, frame):
+    # a candidate for the destination pt = the midpoint of a black interval along the frame edge
+
     destinationPt = (-1, -1)
     destinationAngle = 0
     closestDist = 2e9
+
+    lowestCandidate = avgPixels[0]['midpoint']
+    lowestCandidateIntervalTop = calcTopOfInterval(avgPixels[0])
     
-    for candidate in candidates:
-        angle = calcAngleWithHorizontal(frameCenter, candidate)
-        currDist = abs(oldPosAngle - angle) 
+    for candidate in avgPixels:
+        # check if candidate is better than current destination pt
+        angle = calcAngleWithHorizontal(lineCenter, candidate['midpoint'])
+        currDist = abs(lineAngle - angle) 
 
         if currDist < closestDist:
-            destinationPt = candidate
+            destinationPt = candidate['midpoint']
             destinationAngle = angle
             closestDist = currDist
 
+        # update lowest candidate
+        if candidate['midpoint'][1] > lowestCandidate[1]:
+            lowestCandidate = candidate['midpoint']
+            lowestCandidateIntervalTop = calcTopOfInterval(candidate)
+
+    cv2.circle(frame, lowestCandidate, pointRadius, (35, 142, 186), -1)
     if destinationPt != (-1, -1):
         cv2.circle(frame, destinationPt, pointRadius, destinationPtColor, -1)
-    return destinationPt, destinationAngle
+    return lowestCandidateIntervalTop, destinationAngle

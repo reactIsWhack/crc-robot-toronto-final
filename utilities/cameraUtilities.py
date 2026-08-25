@@ -1,6 +1,6 @@
 from ledRing import turnLedOff
 import cv2
-from config import mainFrameHeight, displayWindowWidth, displayWindowHeight
+from config import mainFrameHeight, displayWindowWidth, displayWindowHeight, pointRadius
 import numpy as np
 from picamera2 import Picamera2
 import json
@@ -67,6 +67,10 @@ def getCameraCaptures(picam):
     greenSquareMask = cv2.inRange(frameHSV, lowerGreen, upperGreen)   
 
     blackPixelCoords = np.argwhere(blackLineMask == 0)
+
+    # draw frame center on frame
+    frameWidth, frameHeight = getCamDimensions()
+    cv2.circle(frame, (frameWidth//2, frameHeight//2), pointRadius, (128, 0, 128), -1)
  
     return frame, blackLineMask, blackPixelCoords, greenSquareMask
 
@@ -90,6 +94,7 @@ def displayImages(images):
 
 def displayPreview(picam, calibrationGUI):
     preview = picam.capture_array()
+    preview = cv2.rotate(preview, cv2.ROTATE_180)
     cv2.imshow("Preview", preview)
     cv2.waitKey(1)
 
