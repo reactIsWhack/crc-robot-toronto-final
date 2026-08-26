@@ -10,4 +10,4 @@ mainFrameHeight = 400 # main frames are taller/most important frames, including 
 
 pointRadius = 12 # for circles drawn on images
 
-baseSpeed = 37
+baseSpeed = 35

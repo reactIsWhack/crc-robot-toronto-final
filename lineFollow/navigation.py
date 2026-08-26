@@ -5,17 +5,20 @@ FILE PURPOSE: Handle all line follow motion of the robot
 from motors.newMotors import moveFR, moveFL
 from utilities.cameraUtilities import getCamDimensions
 from config import baseSpeed
+import numpy as np
 
 minSpeed = baseSpeed-35
 maxSpeed = baseSpeed+35
 frameWidth, frameHeight = getCamDimensions()
 
-def moveFwdPController(lineCenterX):
-    cameraX = frameWidth // 2
+def moveFwdPDController(error, lastFiveErrors):    
+    kp = 0.1
+    kd = 0.2
+    prevErrorAvg = np.average(lastFiveErrors)
+    errorChange = error - prevErrorAvg
     
-    error = lineCenterX - cameraX
-    kp = 0.09
-    motorDiff = kp * error
+    motorDiff = kp * error + kd * errorChange
+    print(f"motor diff: {motorDiff}")
 
     leftMotors = baseSpeed + motorDiff
     rightMotors = baseSpeed - motorDiff
@@ -23,7 +26,6 @@ def moveFwdPController(lineCenterX):
     leftMotors = min(max(minSpeed, leftMotors), maxSpeed)
     rightMotors = min(max(minSpeed, rightMotors), maxSpeed)
 
-    print(leftMotors, rightMotors)
 
     moveFR(rightMotors, "fwd")
     moveFL(leftMotors, "fwd")

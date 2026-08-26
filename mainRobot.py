@@ -18,15 +18,13 @@ initializeGUI(picam, calibrationGUI) # displays camera preview along with calibr
 frameWidth, frameHeight = getCamDimensions()
 # give initial values for previous old pos and line follow state
 prevOldPos = (frameWidth//2, frameHeight-1) # middle of bottom row
-lineFollowState = "fwd"
+lineFollowState = ""
+lastFiveErrors = [] 
 
-def runRobot():
-    try:
-        while True:
-            lineFollow(picam, prevOldPos, lineFollowState)
-    except KeyboardInterrupt:
-        updateLedRGB(calibrationGUI.red, calibrationGUI.green, calibrationGUI.blue)
-        turnLedOff()
-        cleanup(picam)
-
-runRobot()
+try:
+    while True:
+        lineFollowState, lastFiveErrors, prevOldPos = lineFollow(picam, prevOldPos, lineFollowState, lastFiveErrors)
+except KeyboardInterrupt:
+    updateLedRGB(calibrationGUI.red, calibrationGUI.green, calibrationGUI.blue)
+    turnLedOff()
+    cleanup(picam)
