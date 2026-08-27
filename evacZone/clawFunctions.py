@@ -32,8 +32,8 @@ def lowerClaw(desiredAngle=175, backupStart=5):
 def liftClaw(desiredAngle=5, backupStart=175):
     smoothMovement(kit.servo[plate_servo_left].angle, desiredAngle, plate_servo_left, plate_servo_right, backupStart)
 
-def openClaw(openAngle=5, backupStart=120):
-    smoothMovement(kit.servo[claw_servo_left].angle, openAngle, claw_servo_left, claw_servo_right, backupStart)
-
-def closeClaw(closedAngle=120, backupStart=5):
+def closeClaw(closedAngle=40, backupStart=120):
     smoothMovement(kit.servo[claw_servo_left].angle, closedAngle, claw_servo_left, claw_servo_right, backupStart)
+
+def openClaw(openAngle=120, backupStart=40):
+    smoothMovement(kit.servo[claw_servo_left].angle, openAngle, claw_servo_left, claw_servo_right, backupStart)

@@ -118,15 +118,15 @@ def findOldPos(avgPixels, prevOldPos):
 def calcTopOfInterval(avgPixel):
     return avgPixel['midpoint'][1] - (avgPixel['intervalLength']//2)
 
-def findDestination(avgPixels, lineAngle, lineCenter, frame):
+def findDestination(avgPixels, lineAngle, lineCenter, frame, oldPos):
     # a candidate for the destination pt = the midpoint of a black interval along the frame edge
 
     destinationPt = (-1, -1)
     destinationAngle = 0
     closestDist = 2e9
 
-    lowestCandidate = avgPixels[0]['midpoint']
-    lowestCandidateIntervalTop = calcTopOfInterval(avgPixels[0])
+    lowestCandidate = (0, 0)
+    lowestCandidateIntervalTop = 0
     
     for candidate in avgPixels:
         # check if candidate is better than current destination pt
@@ -139,7 +139,7 @@ def findDestination(avgPixels, lineAngle, lineCenter, frame):
             closestDist = currDist
 
         # update lowest candidate
-        if candidate['midpoint'][1] > lowestCandidate[1]:
+        if candidate['midpoint'][1] > lowestCandidate[1] and candidate['midpoint'] != oldPos:
             lowestCandidate = candidate['midpoint']
             lowestCandidateIntervalTop = calcTopOfInterval(candidate)
 

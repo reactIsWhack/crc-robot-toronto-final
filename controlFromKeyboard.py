@@ -25,18 +25,18 @@ try:
         if d_pressed:
             turnRight(base_speed)
             
-        r_pressed = keyboard.is_pressed('r')
-        t_pressed = keyboard.is_pressed('t')
-        f_pressed = keyboard.is_pressed('f')
-        g_pressed = keyboard.is_pressed('g')
+        upArrowPressed = keyboard.is_pressed('up')
+        downArrowPressed = keyboard.is_pressed('down')
+        o_pressed = keyboard.is_pressed('o')
+        c_pressed = keyboard.is_pressed('c')
         
-        if r_pressed:
+        if upArrowPressed:
             liftClaw()
-        elif t_pressed:
+        elif downArrowPressed:
             lowerClaw()
-        elif f_pressed:
+        elif o_pressed:
             openClaw()
-        elif g_pressed:
+        elif c_pressed:
             closeClaw()
             
 except KeyboardInterrupt:

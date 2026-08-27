@@ -20,13 +20,11 @@ frameWidth, frameHeight = getCamDimensions()
 prevOldPos = (frameWidth//2, frameHeight-1) # middle of bottom row
 lineFollowState = "fwd"
 
-def runRobot():
-    try:
-        while True:
-            lineFollow(picam, prevOldPos, lineFollowState)
-    except KeyboardInterrupt:
-        updateLedRGB(calibrationGUI.red, calibrationGUI.green, calibrationGUI.blue)
-        turnLedOff()
-        cleanup(picam)
+try:
+    while True:
+        lineFollowState, prevOldPos = lineFollow(picam, prevOldPos, lineFollowState)
+except KeyboardInterrupt:
+    updateLedRGB(calibrationGUI.red, calibrationGUI.green, calibrationGUI.blue)
+    turnLedOff()
+    cleanup(picam)
 
-runRobot()
